@@ -28,3 +28,8 @@ This repository contains my Data Science Portfolio developed during the FlyRank 
 
 ## AI Usage
 Claude and ChatGPT are used as development assistants for brainstorming, debugging, documentation, and code review. All final implementation and understanding are my own.
+
+## Future Plans
+- Deploy portfolio website
+- Add advanced machine learning projects
+- Document project case studies
