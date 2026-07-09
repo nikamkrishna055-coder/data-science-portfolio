@@ -141,3 +141,7 @@ This project is licensed under the MIT License. See the LICENSE file for more in
 ### ⭐ Thank You
 
 Thank you for visiting my portfolio repository. I am continuously learning, building, and improving my skills. Feedback, suggestions, and collaboration opportunities are always welcome.
+
+## 📌 Status
+
+This portfolio is actively under development and will be updated regularly with new projects and learning milestones.
