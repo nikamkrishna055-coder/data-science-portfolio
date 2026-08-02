@@ -33,3 +33,15 @@ Claude and ChatGPT are used as development assistants for brainstorming, debuggi
 - Deploy portfolio website
 - Add advanced machine learning projects
 - Document project case studies
+
+## Project Rules Learned
+
+1. Always validate user input before saving data.
+
+2. Build responsive layouts that work on desktop and mobile devices.
+
+3. Use semantic HTML and proper labels for accessibility.
+
+4. Review AI-generated code before committing.
+
+5. Keep React components clean, reusable, and maintainable.
