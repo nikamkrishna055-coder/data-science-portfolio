@@ -1,7 +1,7 @@
 import PageHeader from "@/components/PageHeader";
 import ProjectCard from "@/components/ui/ProjectCard";
 import CodeWindow from "@/components/ui/CodeWindow";
-import { PORTFOLIO_PROJECTS } from "@/lib/utils";
+import { PORTFOLIO_PROJECTS } from "@/lib/data";
 import { Code2, FolderGit2 } from "lucide-react";
 
 export default function ProjectsPage() {

@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 /* ============================================================
    ULTRA-MODERN DATA SCIENCE & AI PORTFOLIO DESIGN SYSTEM
@@ -6,37 +10,53 @@
    ============================================================ */
 
 :root {
-  /* --- Dark Obsidian Theme (Default & Primary) --- */
+  /* ============================================================
+     PORTFOLIO DARK THEME — Obsidian & Cyan-Indigo AI Telemetry
+     (overrides shadcn's injected light-mode defaults)
+     ============================================================ */
+
+  /* --- Core bg / fg (dark navy, not shadcn's white oklch) --- */
   --background: #080c14;            /* Ultra-deep dark obsidian      */
   --background-alt: #0e1726;        /* Deep slate navy               */
-  --card: rgba(15, 23, 42, 0.75);    /* Glassmorphism slate           */
-  --card-hover: rgba(30, 41, 59, 0.85); /* Glass hover                */
+  --foreground: #f8fafc;            /* Crisp white                   */
+
+  /* --- Cards & popovers --- */
+  --card: rgba(15, 23, 42, 0.75);
+  --card-foreground: #f8fafc;
+  --card-hover: rgba(30, 41, 59, 0.85);
+  --popover: #0e1726;
+  --popover-foreground: #f8fafc;
 
   /* --- Text Colors --- */
-  --foreground: #f8fafc;            /* Crisp white                   */
   --foreground-muted: #94a3b8;      /* Slate-400 text                */
   --foreground-subtle: #64748b;     /* Slate-500 text                */
+  --muted: rgba(30, 41, 59, 0.6);
+  --muted-foreground: #94a3b8;
 
   /* --- Brand Accents --- */
   --primary: #6366f1;               /* Indigo-500                    */
   --primary-hover: #4f46e5;         /* Indigo-600                    */
-  --primary-foreground: #ffffff;    /* Text on primary               */
-  --primary-muted: rgba(99, 102, 241, 0.15); /* Tinted indigo        */
+  --primary-foreground: #ffffff;
+  --primary-muted: rgba(99, 102, 241, 0.15);
+  --secondary: rgba(30, 41, 59, 0.8);
+  --secondary-foreground: #f8fafc;
 
   /* --- AI & Data Cyan Accent --- */
   --accent: #06b6d4;                /* Cyan-500                      */
   --accent-hover: #0891b2;          /* Cyan-600                      */
-  --accent-foreground: #080c14;     /* Dark text on cyan             */
-  --accent-muted: rgba(6, 182, 212, 0.15); /* Tinted cyan          */
+  --accent-foreground: #080c14;
+  --accent-muted: rgba(6, 182, 212, 0.15);
 
-  /* --- Emerald Success / Violet Secondary --- */
+  /* --- Emerald / Violet --- */
   --emerald-accent: #10b981;
   --violet-accent: #8b5cf6;
 
   /* --- Borders & Dividers --- */
-  --border: rgba(51, 65, 85, 0.6);   /* Slate-700 translucent        */
-  --border-strong: rgba(99, 102, 241, 0.4); /* Glowing border         */
+  --border: rgba(51, 65, 85, 0.6);
+  --border-strong: rgba(99, 102, 241, 0.4);
   --border-focus: #06b6d4;
+  --input: rgba(51, 65, 85, 0.5);
+  --ring: #06b6d4;
 
   /* --- Glow & Ambient Shadows --- */
   --shadow-glow: 0 0 35px -5px rgba(99, 102, 241, 0.3);
@@ -45,13 +65,29 @@
 
   /* --- Radii --- */
   --radius-sm: 0.375rem;
-  --radius: 0.75rem;
+  --radius: 0.625rem;
   --radius-lg: 1.25rem;
   --radius-full: 9999px;
 
   /* --- Fonts --- */
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+
+  /* --- shadcn component tokens (dark values) --- */
+  --destructive: oklch(0.577 0.245 27.325);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: #0e1726;
+  --sidebar-foreground: #f8fafc;
+  --sidebar-primary: #6366f1;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(30, 41, 59, 0.8);
+  --sidebar-accent-foreground: #f8fafc;
+  --sidebar-border: rgba(51, 65, 85, 0.6);
+  --sidebar-ring: #06b6d4;
 }
 
 @theme inline {
@@ -74,6 +110,37 @@
   --color-border-strong: var(--border-strong);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-destructive: var(--destructive);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 /* ============================================================
@@ -92,7 +159,6 @@ html {
 
 body {
   background-color: var(--background);
-  color: var(--foreground);
   font-family: var(--font-sans);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -180,4 +246,17 @@ body {
 
 .animate-glow {
   animation: pulse-glow 4s ease-in-out infinite;
+}
+
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }

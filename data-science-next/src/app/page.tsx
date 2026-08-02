@@ -2,7 +2,7 @@ import Link from "next/link";
 import ProjectCard from "@/components/ui/ProjectCard";
 import StatCard from "@/components/ui/StatCard";
 import CodeWindow from "@/components/ui/CodeWindow";
-import { PORTFOLIO_PROJECTS } from "@/lib/utils";
+import { PORTFOLIO_PROJECTS } from "@/lib/data";
 import { 
   BrainCircuit, 
   Target, 

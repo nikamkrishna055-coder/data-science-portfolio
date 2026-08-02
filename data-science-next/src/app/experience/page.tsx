@@ -1,5 +1,5 @@
 import PageHeader from "@/components/PageHeader";
-import { EXPERIENCE_ITEMS } from "@/lib/utils";
+import { EXPERIENCE_ITEMS } from "@/lib/data";
 import { Briefcase, Calendar, GraduationCap, CheckCircle2 } from "lucide-react";
 
 export default function ExperiencePage() {

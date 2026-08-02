@@ -1,5 +1,5 @@
 import PageHeader from "@/components/PageHeader";
-import { SKILL_CATEGORIES } from "@/lib/utils";
+import { SKILL_CATEGORIES } from "@/lib/data";
 import { BrainCircuit, Database, BarChart3, Wrench, CheckCircle2 } from "lucide-react";
 
 export default function SkillsPage() {
