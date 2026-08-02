@@ -1,0 +1,26 @@
+
+> data-science-next@0.1.0 dev
+> next dev -p 3000
+
+▲ Next.js 16.2.12 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.1.107:3000
+- Environments: .env.local
+✓ Ready in 1211ms
+Creating turbopack project {
+  dir: 'C:\\Users\\Vijay\\.gemini\\antigravity-ide\\scratch\\data-science-portfolio\\data-science-next',
+  testMode: true
+}
+
+○ Compiling / ...
+ GET / 200 in 9.1s (next.js: 7.1s, application-code: 2.0s)
+ GET / 200 in 47s (next.js: 20.9s, application-code: 26.5s)
+ GET / 200 in 68s (next.js: 20.8s, application-code: 47s)
+ GET / 200 in 47s (next.js: 20.7s, application-code: 26.7s)
+ GET / 200 in 47s (next.js: 20.5s, application-code: 26.9s)
+ GET / 200 in 47s (next.js: 20.1s, application-code: 27.3s)
+ GET / 200 in 47s (next.js: 20.3s, application-code: 27.1s)
+ GET / 200 in 44s (next.js: 18.8s, application-code: 25.4s)
+○ Compiling /_error ...
+ GET / 500 in 119s (next.js: 94s, application-code: 24.8s)
+[?25h

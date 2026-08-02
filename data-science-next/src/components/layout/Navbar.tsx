@@ -28,6 +28,7 @@ export default function Navbar() {
     { label: "Skills", href: "/skills", icon: Cpu },
     { label: "Experience", href: "/experience", icon: Briefcase },
     { label: "Contact", href: "/contact", icon: Mail },
+    { label: "Playground", href: "/playground", icon: Sparkles },
     { label: "Health", href: "/health", icon: Activity },
   ];
 
