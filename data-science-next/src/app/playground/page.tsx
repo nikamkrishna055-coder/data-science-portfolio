@@ -3,7 +3,7 @@ import AccessibleDisclosure from "@/components/playground/AccessibleDisclosure";
 import AccessibleModal from "@/components/playground/AccessibleModal";
 import AccessibleTabs from "@/components/playground/AccessibleTabs";
 import ShadcnComparison from "@/components/playground/ShadcnComparison";
-import { BrainCircuit, Code2, FolderGit2, Layers } from "lucide-react";
+import { BrainCircuit, Code2, Layers } from "lucide-react";
 
 const playgroundSections = [
   {
@@ -23,12 +23,6 @@ const playgroundSections = [
       "An expandable disclosure component with proper ARIA attributes.",
     icon: BrainCircuit,
   },
-  {
-    title: "shadcn/ui Comparison",
-    description:
-      "Comparison between my custom components and generated shadcn components.",
-    icon: FolderGit2,
-  },
 ];
 
 export default function PlaygroundPage() {
@@ -40,13 +34,13 @@ export default function PlaygroundPage() {
         description="This page demonstrates manually built accessible React components following WAI-ARIA Authoring Practices."
       />
 
+      {/* Handmade accessible components */}
       <div className="space-y-8">
         {playgroundSections.map((section) => {
           const Icon = section.icon;
           const isDisclosure = section.title === "Accessible Disclosure";
           const isModal = section.title === "Accessible Modal Dialog";
           const isTabs = section.title === "Accessible Tabs";
-          const isShadcn = section.title === "shadcn/ui Comparison";
 
           return (
             <section
@@ -83,8 +77,6 @@ export default function PlaygroundPage() {
                     content="An accessible component uses semantic HTML, correct ARIA attributes, predictable keyboard interaction, visible focus states, and clear labels so it can be operated by users with different abilities and assistive technologies."
                   />
                 </div>
-              ) : isShadcn ? (
-                <ShadcnComparison />
               ) : (
                 <div className="min-h-64 rounded-2xl border border-dashed border-slate-700/80 bg-slate-900/40" />
               )}
@@ -92,6 +84,9 @@ export default function PlaygroundPage() {
           );
         })}
       </div>
+
+      {/* shadcn/ui comparison — standalone section below handmade components */}
+      <ShadcnComparison />
     </div>
   );
 }

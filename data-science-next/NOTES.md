@@ -1,188 +1,144 @@
-# Accessibility Review
+# Accessibility Assignment Notes
 
-A professional comparison of manually built WAI-ARIA components versus shadcn/ui
-generated components, built during the FlyRank AI Internship portfolio project.
-
----
-
-## Accessible Disclosure
-
-### What I Implemented
-
-- Native `<button>` element with `aria-expanded` reflecting the correct boolean
-  state and `aria-controls` pointing to the content panel's `id`.
-- Content hidden using the HTML `hidden` attribute — semantically correct and
-  read correctly by screen readers without needing `display: none` hacks.
-- A rotating chevron SVG icon with `aria-hidden="true"` so assistive technology
-  ignores the decorative element.
-- Scoped `:focus-visible` styles via an injected `<style>` tag to avoid polluting
-  global CSS.
-- `Enter` and `Space` keyboard activation via native `<button>` behavior — no
-  manual `onKeyDown` needed.
-
-### What shadcn Handles Better
-
-shadcn does not currently ship a Disclosure primitive. For this pattern, Base UI
-would provide a `Collapsible` component that wraps Radix's `@radix-ui/react-collapsible`
-under the hood, which adds:
-
-- **Animation state via data attributes** (`data-state="open"` / `"closed"`) that
-  enable CSS-transition-driven animations without JavaScript-measured heights.
-- **Unmount on close** — the library optionally removes the panel from the DOM
-  entirely to save memory, rather than relying on `hidden`.
-- **Polymorphic rendering** via the `asChild` prop, allowing any element to act
-  as the trigger without wrapping markup.
+**Project:** Data Science & AI Portfolio — Accessibility Playground
+**Stack:** Next.js 16 · TypeScript · React · Tailwind CSS · shadcn/ui (Base UI)
 
 ---
 
-## Accessible Modal
+## Components Built Manually
 
-### Focus Trapping
+### Accessible Modal Dialog
 
-**Handmade:** I queried all focusable elements with a CSS selector string and
-manually cycled between first and last on `Tab` / `Shift+Tab` using a
-`handleTabKey` handler on the overlay `<div>`. This works but is brittle — it
-misses dynamically inserted focusable children and elements inside Shadow DOM.
+The modal was built entirely from scratch using `useState`, `useRef`, and `useEffect`.
+A full-screen overlay with `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, and
+`aria-describedby` was rendered via a React portal into `document.body`. A focus trap
+was implemented manually by querying all focusable elements on `keydown` and cycling
+through them on `Tab` / `Shift+Tab`. The `Escape` key was handled via a
+`document.addEventListener` cleaned up in the `useEffect` return. Focus was restored
+to the original trigger element using `requestAnimationFrame` after the dialog closed.
+The overlay click-to-close was wired to `e.target === overlayRef.current`.
 
-**shadcn / Base UI:** Focus trap is handled internally by the `Dialog.Popup`
-primitive using a dedicated focus-scope algorithm that is continuously
-re-evaluated, covering dynamic content and iframes.
+### Accessible Tabs
 
-### Escape Key
+Built with `useState` for active tab tracking and `useRef` for imperative focus control.
+The tab list carries `role="tablist"` and each button carries `role="tab"`,
+`aria-selected`, `aria-controls`, and `id`. Each panel carries `role="tabpanel"`,
+`aria-labelledby`, and `tabIndex={0}`. A roving `tabIndex` pattern was applied —
+the active tab is `tabIndex={0}` and all others are `tabIndex={-1}`. Keyboard
+navigation was implemented via `onKeyDown` handling `ArrowLeft`, `ArrowRight`,
+`Home`, and `End`, calling `.focus()` imperatively via `useRef` on each tab button.
 
-**Handmade:** A `document.addEventListener('keydown', ...)` listener attached
-and cleaned up via `useEffect`. Correct, but the cleanup timing during React
-strict-mode double-invocation requires care.
+### Accessible Disclosure
 
-**shadcn / Base UI:** The primitive handles `Escape` natively in its internal
-event system, with proper propagation stopping so nested dialogs close one
-at a time rather than all at once.
-
-### Focus Restoration
-
-**Handmade:** `requestAnimationFrame(() => triggerRef.current?.focus())` called
-after `setIsOpen(false)`. Works reliably in practice, but using `rAF` is a
-workaround for React's asynchronous state batching.
-
-**shadcn / Base UI:** The library stores a reference to the previously focused
-element before the dialog opens and restores it synchronously after the exit
-animation completes, avoiding any race condition with transitions.
-
-### Overlay Handling
-
-**Handmade:** Click-outside detection via `e.target === overlayRef.current` on
-the overlay div. This fails if the click lands on a child that happens to be
-as tall as the overlay.
-
-**shadcn / Base UI:** Uses `Dialog.Backdrop` with pointer-event interception that
-correctly ignores clicks that begin inside the panel and end outside it (drag
-selection behaviour).
-
-### Animations
-
-**Handmade:** Tailwind's `animate-in fade-in zoom-in-95` utility classes.
-The exit animation does not play — the component unmounts instantly.
-
-**shadcn / Base UI:** `data-open` / `data-closed` data attributes trigger
-CSS animations for both enter *and* exit transitions, so the overlay and panel
-fade out gracefully before unmounting.
+Implemented with a single native `<button>` element and `useState`. The button carries
+`aria-expanded` (boolean) and `aria-controls` pointing to the disclosure panel's `id`.
+The panel uses the HTML `hidden` attribute when collapsed — semantically correct and
+naturally hidden from assistive technology. A decorative chevron SVG rotates via a
+CSS transform on the button's data attribute. All keyboard interaction (`Enter` and
+`Space`) works natively through the `<button>` element without any custom event
+handlers. Focus styles were scoped using an injected `<style>` tag with
+`:focus-visible` to avoid polluting global CSS.
 
 ---
 
-## Accessible Tabs
+## shadcn/ui Components
 
-### Keyboard Navigation
+shadcn/ui generates components built on top of **Base UI** (`@base-ui-components/react`),
+a low-level unstyled primitive library. The generated `Dialog` uses
+`DialogPrimitive.Root`, `DialogPrimitive.Trigger`, `DialogPrimitive.Backdrop`, and
+`DialogPrimitive.Popup` — all managing their own internal ARIA state, portal rendering,
+and event handling. The generated `Tabs` uses `TabsPrimitive.Root`, `TabsPrimitive.List`,
+`TabsPrimitive.Tab`, and `TabsPrimitive.Panel`, which derive ARIA relationships from the
+component tree structure automatically.
 
-**Handmade:** Custom `onKeyDown` handler supporting `ArrowLeft`, `ArrowRight`,
-`Home`, and `End`, with `useRef` to imperatively call `.focus()`. Activation
-follows focus (select-on-focus pattern) as required by WAI-ARIA 1.2 for tabs.
-
-**shadcn / Base UI:** Identical behaviour, but the library also handles
-`orientation="vertical"` switching `ArrowUp` / `ArrowDown` for vertical tab
-lists — something my implementation omits.
-
-### ARIA Roles
-
-**Handmade:** `role="tablist"`, `role="tab"`, `role="tabpanel"`, `aria-selected`,
-`aria-controls`, and `aria-labelledby` all wired manually. Correct, but every
-attribute must be tracked by the developer.
-
-**shadcn / Base UI:** All ARIA relationships are derived automatically from the
-component tree structure — no manual `id` wiring required.
-
-### Tab Activation
-
-**Handmade:** Tab becomes active on click or on keyboard focus (correct for the
-WAI-ARIA "automatic activation" pattern). Roving `tabIndex` (`0` on active,
-`-1` on others) implemented correctly.
-
-**shadcn / Base UI:** Supports both automatic and manual activation modes via a
-prop, giving developers flexibility the handmade version lacks.
+Both components expose their state via `data-open` / `data-closed` / `data-active`
+attributes, enabling CSS-only enter and exit animations without JavaScript-measured
+heights or timeouts. The developer's job is limited to styling — all interactive
+behaviour, accessibility, and keyboard handling is provided by the library.
 
 ---
 
-## What I Missed
+## What shadcn Handles Better
 
-Five meaningful improvements that shadcn / Base UI implements better than my
-handmade versions:
+1. **Focus trapping** — Base UI uses a continuously re-evaluated focus scope algorithm
+   that handles dynamically inserted content, disabled elements, and Shadow DOM.
+   The handmade version queries focusable elements once at `keydown` time, which breaks
+   if the DOM changes mid-session.
 
-1. **Exit animations** — My components unmount instantly. Base UI plays the
-   closing animation before removing the element from the DOM, which is far
-   more polished and less jarring for motion-sensitive users.
+2. **Keyboard navigation** — The shadcn `Tabs` component supports both horizontal and
+   vertical orientation via a single prop (`orientation="vertical"`), switching between
+   `ArrowLeft`/`ArrowRight` and `ArrowUp`/`ArrowDown` automatically. The handmade
+   version only handles horizontal navigation.
 
-2. **Nested dialog support** — `Escape` in my modal closes everything that
-   listens on `document`. Base UI tracks a stack of open dialogs and closes
-   only the top-most one per key press.
+3. **ARIA attribute wiring** — All `id`, `aria-controls`, `aria-labelledby`, and
+   `aria-describedby` relationships in shadcn components are derived automatically from
+   the component tree. In the handmade versions, every relationship must be wired
+   manually with matching string IDs — a silent bug if any ID mismatches.
 
-3. **Dynamic focus trap recomputation** — My focus trap is computed once at
-   `keydown` time. If a button is dynamically disabled mid-session, the trap
-   breaks. Base UI continuously monitors the DOM.
+4. **Exit animations** — shadcn Dialog plays a CSS animation on close (`data-closed:
+   animate-out`) before unmounting the element. The handmade modal unmounts instantly,
+   giving no visual feedback to the user that the dialog is dismissing.
 
-4. **Vertical tab orientation** — My `AccessibleTabs` only handles horizontal
-   navigation (`ArrowLeft` / `ArrowRight`). WAI-ARIA also specifies vertical
-   tabs using `ArrowUp` / `ArrowDown`, which Base UI supports natively.
+5. **`inert` attribute support** — Modern accessible dialogs should apply the HTML
+   `inert` attribute to background content, preventing mouse, keyboard, and
+   screen-reader interaction outside the modal entirely. The handmade implementation
+   does not apply `inert`, meaning a screen-reader user can still navigate outside
+   the open dialog with their virtual cursor.
 
-5. **`inert` attribute support** — Modern accessible dialogs use the HTML
-   `inert` attribute on background content to prevent mouse, keyboard, and
-   assistive-technology interaction outside the modal. My implementation
-   does not apply `inert`, meaning a screen reader user could still navigate
-   outside the dialog with their virtual cursor.
+6. **Nested dialog Escape handling** — Base UI tracks a stack of open dialogs and
+   closes only the top-most one per `Escape` press. A `document.addEventListener`
+   approach (as used in the handmade modal) would close all open dialogs simultaneously.
 
 ---
 
 ## Lessons Learned
 
-Building accessible components from scratch before adopting a UI library was one
-of the most instructive decisions I made during this internship project. The
-exercise forced me to understand *why* each ARIA attribute exists, not just
-*which* attribute to copy from documentation.
+- **ARIA attributes are a contract, not cosmetics.** `aria-controls`, `aria-labelledby`,
+  and `aria-describedby` create explicit relationships in the browser's accessibility
+  tree. A mismatched `id` breaks the contract silently — no TypeScript error, no
+  console warning, just a broken experience for screen-reader users.
 
-Writing `aria-expanded`, `aria-controls`, `aria-selected`, `aria-modal`, and
-`aria-labelledby` by hand made their relationships concrete. I understand now
-that these attributes form a contract between the component and the browser's
-accessibility tree — a contract that breaks silently if any link in the chain is
-wrong. No type-checker catches a mismatched `aria-controls` ID.
+- **Native HTML elements are your first tool.** Using `<button>` for the disclosure
+  trigger gave `Enter`, `Space`, and focus management for free. Reaching for a `<div>`
+  with `onClick` would have required re-implementing all of that manually.
 
-The focus trap implementation was the most humbling part. My first version worked
-perfectly with a mouse and a keyboard, but I had not considered drag-selection
-edge cases, Shadow DOM elements, dynamically inserted content, or nested dialogs.
-What feels like a solved problem in a WCAG checklist turns out to be a genuinely
-hard engineering challenge. Base UI's implementation spans hundreds of lines of
-carefully tested code for a feature my version covered in twenty.
+- **Focus trapping is harder than it looks.** A working implementation must handle
+  Tab, Shift+Tab, dynamically disabled elements, dynamically inserted children,
+  iframes, and Shadow DOM. What fits in twenty lines of code in a demo breaks in
+  dozens of real-world edge cases.
 
-This experience reframed how I think about UI libraries. shadcn/ui is not a
-shortcut that avoids learning accessibility — it is the packaging of that
-learning at scale. Using it responsibly means understanding the WAI-ARIA patterns
-it implements so you can override, extend, and debug it when the defaults do not
-fit your use case. Developers who reach for a library without understanding the
-underlying patterns will struggle the moment they need to customize behaviour or
-diagnose a screen-reader bug in production.
+- **The `hidden` attribute is semantically superior to `display: none`.** Content
+  with the `hidden` attribute is correctly excluded from the accessibility tree.
+  Manually toggling `display: none` via a class requires additional `aria-hidden`
+  attributes to achieve the same result.
 
-The handmade components in this playground are intentionally kept alongside the
-shadcn versions as a reference. They demonstrate that accessibility is achievable
-without a library, and they make the value of the library legible by contrast.
-For a production application, I would use shadcn as the foundation — but I would
-never have understood its value without building the alternatives first.
+- **Roving `tabIndex` is the correct tab pattern.** A tab component must keep only
+  the active tab at `tabIndex={0}` and all others at `tabIndex={-1}`. Using
+  `tabIndex={0}` on all tabs breaks arrow-key navigation expectations.
+
+- **UI libraries encode years of accessibility engineering.** shadcn/ui is not a
+  shortcut — it is the packaging of hundreds of test cases, screen-reader audits, and
+  browser quirk workarounds. Using it responsibly means understanding what it provides,
+  not just copying its JSX.
+
+- **Building from scratch first is the right learning sequence.** Manually implementing
+  ARIA patterns makes the value of a library legible by contrast. Developers who skip
+  this step cannot diagnose bugs, override behaviour correctly, or evaluate whether
+  a library actually meets WCAG requirements.
+
+- **`color-scheme: dark` matters for system UI.** Setting `color-scheme: dark` on
+  `<html>` ensures that browser-native elements (scrollbars, form controls, date
+  pickers) also render in dark mode — not just the custom-styled ones.
+
+- **Hydration errors expose invalid HTML.** The `<button> cannot be a descendant of
+  <button>` error encountered in this project was caused by placing a `<button>` inside
+  a `DialogTrigger` that already renders as a button. React's hydration validation
+  acted as an accessibility linter — invalid HTML structure cannot be hidden behind
+  client-only rendering.
+
+- **Accessibility is an engineering discipline, not a checklist.** WCAG compliance
+  requires testing with real assistive technologies (NVDA, JAWS, VoiceOver) across
+  multiple browsers. Attribute presence alone does not guarantee a usable experience.
 
 ---
 
